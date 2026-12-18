@@ -408,10 +408,17 @@
       if (e.target === lightbox) closeLightbox();
     });
 
-    // 點一下圖片切換 1x / 2.5x 放大縮小
+    // 點一下圖片：電腦版直接關閉 Lightbox；手機版切換 1x / 2.5x 放大縮小
     lightboxImage.addEventListener("click", (e) => {
       e.stopPropagation();
       if (isDragging) return;
+
+      // 電腦版（寬度 > 600px）不放大，點一下圖片直接關閉
+      if (window.innerWidth > 600) {
+        closeLightbox();
+        return;
+      }
+
       if (!isZoomed) {
         isZoomed = true;
         scale = 2.5;
