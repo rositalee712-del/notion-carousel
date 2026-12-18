@@ -13,7 +13,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #ffffff;
+      background-color: transparent; /* 透明背景，自動融入 Notion */
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -23,9 +23,31 @@
     .carousel-wrapper {
       width: 100%;
       max-width: 960px;
-      background: #ffffff;
+      background: transparent;
       border-radius: 12px;
-      padding: 12px;
+      padding: 8px;
+    }
+
+    /* 主圖區：加上 max-height 確保桌面版縮圖一定在畫面內 */
+    .main-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 68vh;
+      overflow: hidden;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 如果面試官或你用深色模式，文字自動變淺色 */
+    @media (prefers-color-scheme: dark) {
+      .caption-bar { color: #bbb; }
+      .caption-title { color: #eee; }
+      #counter { color: #aaa; }
+      .main-stage { background: rgba(255, 255, 255, 0.06); }
     }
 
     /* 主圖區 */
