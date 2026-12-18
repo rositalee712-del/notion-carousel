@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revamp Examples Carousel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f7f7f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .carousel-wrapper {
+      width: 100%;
+      max-width: 960px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 20px;
+    }
+
+    /* 主圖區 */
+    .main-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #f2f2f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+
+    /* 左右箭頭 */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transition: background 0.2s, transform 0.2s;
+      z-index: 10;
+    }
+
+    .nav-btn:hover {
+      background: #ffffff;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .nav-btn.prev {
+      left: 12px;
+    }
+
+    .nav-btn.next {
+      right: 12px;
+    }
+
+    /* 標題與頁碼 */
+    .caption-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 10px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .caption-title {
+      font-weight: 600;
+      color: #222;
+    }
+
+    /* 中間縮圖列 (Thumbnails) */
+    .thumbnail-strip {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .thumb {
+      width: 96px;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      opacity: 0.55;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      background: #eee;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb:hover {
+      opacity: 0.85;
+    }
+
+    .thumb.active {
+      border-color: #e60012;
+      opacity: 1;
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(230, 0, 18, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="carousel-wrapper">
+    <!-- 主畫面 + 左右箭頭 -->
+    <div class="main-stage">
+      <button class="nav-btn prev" id="prevBtn" aria-label="Previous slide">&#10094;</button>
+      <img id="mainImage" src="" alt="Slide image" />
+      <button class="nav-btn next" id="nextBtn" aria-label="Next slide">&#10095;</button>
+    </div>
+
+    <!-- 標題與頁碼 -->
+    <div class="caption-bar">
+      <span class="caption-title" id="captionTitle"></span>
+      <span id="counter"></span>
+    </div>
+
+    <!-- 縮圖導覽列 -->
+    <div class="thumbnail-strip" id="thumbContainer"></div>
+  </div>
+
+  <script>
+    // 請將下方 src 替換為你上傳後的公開圖片網址
+    const slides = [
+      { 
+src: "1.png", title: "Revamp example #1 — Mobile Service Plan listing & Plan Card" 
+     }, 
+     { 
+src: "2.png", title: "Revamp example #2 — Mobile plan retention page" 
+     }, 
+     { 
+src: "3.png", title: "Revamp example #3 — Privileges & Support Page" 
+     }, 
+    { 
+src: "4.png", title: "Revamp example #4 — Store location" 
+    }, 
+    { 
+src: "5.png", title: "Revamp example #5 — Payment method (FAQ)" 
+    }
+    ];
+
+    let currentIndex = 0;
+
+    const mainImage = document.getElementById("mainImage");
+    const captionTitle = document.getElementById("captionTitle");
+    const counter = document.getElementById("counter");
+    const thumbContainer = document.getElementById("thumbContainer");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    // 產生縮圖
+    slides.forEach((slide, index) => {
+      const thumb = document.createElement("div");
+      thumb.className = "thumb" + (index === 0 ? " active" : "");
+      thumb.innerHTML = `<img src="${slide.src}" alt="Thumbnail ${index + 1}" />`;
+      thumb.addEventListener("click", () => goToSlide(index));
+      thumbContainer.appendChild(thumb);
+    });
+
+    function goToSlide(index) {
+      currentIndex = (index + slides.length) % slides.length;
+      mainImage.style.opacity = "0";
+      setTimeout(() => {
+        mainImage.src = slides[currentIndex].src;
+        mainImage.alt = slides[currentIndex].title;
+        captionTitle.textContent = slides[currentIndex].title;
+        counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+        mainImage.style.opacity = "1";
+      }, 120);
+
+      document.querySelectorAll(".thumb").forEach((el, idx) => {
+        el.classList.toggle("active", idx === currentIndex);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
+    nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
+
+    // 支援鍵盤左右方向鍵切換
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") goToSlide(currentIndex - 1);
+      if (e.key === "ArrowRight") goToSlide(currentIndex + 1);
+    });
+
+    // 初始化
+    goToSlide(0);
+  </script>
+</body>
+</html>
